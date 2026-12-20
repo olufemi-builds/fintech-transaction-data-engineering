@@ -1,0 +1,47 @@
+-- Starter DAX measures for the FinTech Transaction Analytics semantic model.
+-- Add fact_transactions, dim_customers, dim_accounts, dim_merchants.
+-- Add rejected_transactions separately if you want rejected-record measures.
+
+Transaction Count =
+COUNTROWS ( fact_transactions )
+
+Total Transaction Amount =
+SUM ( fact_transactions[amount] )
+
+Average Transaction Amount =
+AVERAGE ( fact_transactions[amount] )
+
+Customer Count =
+DISTINCTCOUNT ( fact_transactions[customer_id] )
+
+Merchant Count =
+DISTINCTCOUNT ( fact_transactions[merchant_id] )
+
+-- Requires rejected_transactions to be included in the semantic model.
+Rejected Transaction Count =
+COUNTROWS ( rejected_transactions )
+
+-- Requires rejected_transactions to be included in the semantic model.
+Source Transaction Count =
+[Transaction Count] + [Rejected Transaction Count]
+
+-- Requires rejected_transactions to be included in the semantic model.
+Valid Transaction Rate =
+DIVIDE ( [Transaction Count], [Source Transaction Count] )
+
+-- Requires rejected_transactions to be included in the semantic model.
+Rejected Transaction Rate =
+DIVIDE ( [Rejected Transaction Count], [Source Transaction Count] )
+
+-- Optional status measures. Confirm the exact status values in the data first.
+Completed Transaction Count =
+CALCULATE (
+    [Transaction Count],
+    fact_transactions[status] = "COMPLETED"
+)
+
+Failed Transaction Count =
+CALCULATE (
+    [Transaction Count],
+    fact_transactions[status] = "FAILED"
+)
