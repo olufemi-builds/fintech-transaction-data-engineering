@@ -1,78 +1,44 @@
-# FinTech Transaction Data Engineering
 
-An end-to-end portfolio project using synthetic financial transaction data to demonstrate data ingestion, data quality controls, transformation, dimensional modelling, and analytics preparation in Microsoft Fabric.
+# FinTech Transaction Data Engineering Platform
 
-The project uses a Microsoft Fabric Lakehouse with Bronze, Silver, and Gold layers. PySpark is used for transformation and Delta table creation. The Fabric SQL Analytics endpoint is used to inspect and validate the Silver data.
+An end-to-end data engineering portfolio project built with Microsoft Fabric, PySpark, SQL and Power BI.
 
-> This is an independent portfolio project using synthetic data. It is not affiliated with or developed for any bank, fintech, financial institution, or consulting company. No real customer or financial records are used.
+This project demonstrates how synthetic financial transaction data can move through a Bronze, Silver and Gold Lakehouse architecture, undergo data quality validation, and become ready for business intelligence and reporting.
 
-## Project status
+The project covers data ingestion, transformation, validation, rejected-record handling, dimensional modelling and Power BI analytics.
 
-| Area | Status | Evidence |
-|---|---|---|
-| Source data | Completed | 10,000 synthetic transaction records |
-| Silver transaction processing | Completed | 9,920 valid records |
-| Rejected-record handling | Completed | 80 rejected records saved with reasons |
-| Silver data quality checks | Completed | Unique IDs and required-field checks passed |
-| Referential integrity | Completed | No unmatched customer, account, or merchant references |
-| Gold dimensional model | Completed | One fact table and three dimension tables created as Delta tables |
-| Gold validation | Completed | Table counts, transaction uniqueness, and dimension references checked |
-| Power BI semantic model | Created | Direct Lake semantic model created in Power BI Service with three active dimension-to-fact relationships |
-| Power BI report | In progress | First report page created with KPI cards and transaction analysis visuals; formatting and validation remain |
+> This is an independent learning and portfolio project using synthetic financial data. It is not affiliated with any bank or financial services provider. No real customer or financial records are used.
 
-## Business scenario
+## Project Overview
 
-The simulated platform contains customers, accounts, merchants, transactions, and payment events. The engineering workflow focuses on preparing trustworthy transaction data for downstream analysis.
+The simulated platform processes customer, account, merchant, transaction and payment event data.
 
-The current implemented transaction flow processes 10,000 source transactions. It separates accepted records from rejected records, records rejection reasons, and creates a Gold fact-and-dimension model.
+The engineering workflow includes:
 
-## Architecture
+- Bronze, Silver and Gold Lakehouse architecture.
+- Data ingestion using Microsoft Fabric Data Pipelines.
+- Data transformation using PySpark.
+- SQL-based data validation.
+- Rejected-record identification and separation.
+- Delta table creation.
+- Gold dimensional modelling.
+- Power BI semantic modelling and reporting.
 
-```text
-Synthetic CSV source data
-        |
-        v
-Microsoft Fabric Lakehouse
-        |
-        v
-BRONZE - raw source tables
-        |
-        v
-PySpark validation and transformation
-        |
-        +------------------------------+
-        |                              |
-        v                              v
-SILVER - accepted records       Rejected transactions
-9,920 records                  80 records with reasons
-        |
-        v
-GOLD - Delta tables
-        |
-        +--------------------+--------------------+--------------------+
-        |                    |                    |                    |
-        v                    v                    v                    v
-fact_transactions     dim_customers        dim_accounts        dim_merchants
-9,920 rows             500 rows             700 rows            150 rows
-        |
-        v
-Power BI semantic model and report (initial report page created)
-```
+## Data Quality Results
 
-## Implemented data quality results
+The project started with 10,000 synthetic transaction records.
 
-### Transaction reconciliation
+After validation, the results were:
 
-| Metric | Verified result |
+| Metric | Result |
 |---|---:|
 | Source transactions | 10,000 |
-| Valid Silver transactions | 9,920 |
+| Valid transactions | 9,920 |
 | Rejected transactions | 80 |
-| Reconciled total | 10,000 |
 | Validity rate | 99.2% |
 | Rejection rate | 0.8% |
 
-### Rejection breakdown
+### Rejection Breakdown
 
 | Rejection reason | Records |
 |---|---:|
@@ -80,158 +46,260 @@ Power BI semantic model and report (initial report page created)
 | Invalid transaction amount | 20 |
 | Invalid transaction status | 20 |
 | Missing transaction ID | 20 |
-| **Total rejected** | **80** |
+| Total rejected | 80 |
 
-### Silver validation
+All 10,000 source transactions were accounted for.
 
-The following checks were run against `silver_transactions`:
+### Silver Data Validation
 
-| Check | Verified result |
+The following checks were performed:
+
+| Validation check | Result |
 |---|---:|
-| Total records | 9,920 |
+| Total valid records | 9,920 |
 | Distinct transaction IDs | 9,920 |
 | Missing transaction IDs | 0 |
 | Missing amounts | 0 |
 | Missing account IDs | 0 |
 | Missing customer IDs | 0 |
+| Unmatched customer references | 0 |
+| Unmatched account references | 0 |
+| Unmatched merchant references | 0 |
 
-The Silver transaction aggregation returned one currency group:
+The validated transaction data contained:
 
-| Currency | Transactions | Total transaction amount | Average transaction amount |
-|---|---:|---:|---:|
-| NGN | 9,920 | ₦80,703,040.99 | ₦8,135.39 |
-
-The amount total and average describe the full validated transaction set. They should not be labelled as revenue unless the business definition is narrowed to the appropriate transaction types and statuses.
-
-### Referential integrity
-
-The Silver transaction table was left-joined to the Silver customer, account, and merchant tables. The unmatched counts were all zero.
-
-| Relationship check | Unmatched records |
+| Metric | Result |
 |---|---:|
-| Customers | 0 |
-| Accounts | 0 |
-| Merchants | 0 |
+| Total transaction amount | ₦80,703,040.99 |
+| Average transaction amount | ₦8,135.39 |
+| Currency | NGN |
 
-The Gold fact table was checked again against all three Gold dimensions. The unmatched counts remained zero.
+These figures describe the validated transaction dataset, not business revenue.
 
-### Dimension uniqueness
-
-| Dimension | Records | Distinct IDs |
-|---|---:|---:|
-| Customers | 500 | 500 |
-| Accounts | 700 | 700 |
-| Merchants | 150 | 150 |
-
-## Gold dimensional model
-
-The Gold layer contains four Delta tables.
-
-| Gold table | Grain | Verified rows |
-|---|---|---:|
-| `fact_transactions` | One row per transaction | 9,920 |
-| `dim_customers` | One row per customer | 500 |
-| `dim_accounts` | One row per account | 700 |
-| `dim_merchants` | One row per merchant | 150 |
-
-### Fact table columns
-
-`fact_transactions` contains:
-
-- `transaction_id`
-- `customer_id`
-- `account_id`
-- `merchant_id`
-- `transaction_date`
-- `transaction_type`
-- `amount`
-- `currency`
-- `status`
-- `channel`
-- `created_at`
-
-### Dimension columns
-
-| Table | Columns |
-|---|---|
-| `dim_customers` | customer_id, customer_name, customer_segment, customer_state, registration_date, status |
-| `dim_accounts` | account_id, customer_id, account_type, currency, account_status, opened_date |
-| `dim_merchants` | merchant_id, merchant_name, merchant_category, state, status |
-
-### Power BI relationships
-
-The Direct Lake semantic model in Power BI Service has these active one-to-many, single-direction relationships from each dimension to the fact table:
-
-| One side | Many side |
-|---|---|
-| `dim_customers[customer_id]` | `fact_transactions[customer_id]` |
-| `dim_accounts[account_id]` | `fact_transactions[account_id]` |
-| `dim_merchants[merchant_id]` | `fact_transactions[merchant_id]` |
-
-The dimension keys were checked for uniqueness, and all fact-table references were checked for matches. A separate date dimension can be added before building time-intelligence measures.
-
-## Technology
-
-- Microsoft Fabric Lakehouse
-- OneLake and Delta tables
-- Fabric Notebooks
-- PySpark
-- Fabric SQL Analytics endpoint and T-SQL
-- Power BI Service with a Direct Lake semantic model and report in progress
-- Git and GitHub
-
-## Repository structure
+## Architecture
 
 ```text
-.
+Synthetic CSV Source Data
+          |
+          v
+Microsoft Fabric Data Pipelines
+          |
+          v
+BRONZE LAYER
+Raw source data
+          |
+          v
+SILVER LAYER
+PySpark transformation
+Data quality validation
+          |
+          +-------------------------+
+          |                         |
+          v                         v
+Valid Transactions           Rejected Transactions
+9,920 records                80 records
+          |                         |
+          v                         v
+GOLD LAYER                 Rejection Records
+Delta Tables
+          |
+          v
+Dimensional Data Model
+          |
+          +-----------------------------+
+          |              |              |
+          v              v              v
+  dim_customers    dim_accounts    dim_merchants
+          |              |              |
+          +--------------+--------------+
+                         |
+                         v
+                fact_transactions
+                         |
+                         v
+              Power BI Semantic Model
+                         |
+                         v
+                 Power BI Report
+```
+
+## Gold Dimensional Model
+
+The Gold layer contains one fact table and three dimension tables.
+
+| Gold table | Description | Rows |
+|---|---|---:|
+| fact_transactions | Transaction records | 9,920 |
+| dim_customers | Customer information | 500 |
+| dim_accounts | Account information | 700 |
+| dim_merchants | Merchant information | 150 |
+
+### Fact Table
+
+`fact_transactions`
+
+Contains:
+
+- transaction_id
+- customer_id
+- account_id
+- merchant_id
+- transaction_date
+- transaction_type
+- amount
+- currency
+- status
+- channel
+- created_at
+
+### Dimension Tables
+
+`dim_customers`
+
+- customer_id
+- customer_name
+- customer_segment
+- customer_state
+- registration_date
+- status
+
+`dim_accounts`
+
+- account_id
+- customer_id
+- account_type
+- currency
+- account_status
+- opened_date
+
+`dim_merchants`
+
+- merchant_id
+- merchant_name
+- merchant_category
+- state
+- status
+
+## Power BI Reporting
+
+A Direct Lake semantic model was created in Power BI Service using the Gold tables.
+
+The model contains three active one-to-many relationships:
+
+| Dimension | Fact table |
+|---|---|
+| dim_customers[customer_id] | fact_transactions[customer_id] |
+| dim_accounts[account_id] | fact_transactions[account_id] |
+| dim_merchants[merchant_id] | fact_transactions[merchant_id] |
+
+### Dashboard Preview
+
+The report focuses on four business questions:
+
+1. What is the overall transaction volume and value?
+2. How does transaction activity change over time?
+3. What is the breakdown of transaction statuses?
+4. Which merchants contribute the most transaction value?
+
+The report includes:
+
+- Total transactions
+- Total transaction value
+- Average transaction value
+- Failed transactions
+- Unique customers
+- Unique merchants
+- Monthly transaction trend
+- Transaction status breakdown
+- Transaction value by merchant
+
+![FinTech Power BI Dashboard](docs/03_powerbi_fintech_dashboard.png)
+
+The dashboard screenshot shows the Power BI report built from the project's Gold layer.
+
+### DAX Measures
+
+The measures used in the report are documented in:
+
+`powerbi/measures.dax`
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Microsoft Fabric | Data engineering platform |
+| OneLake | Data storage |
+| Fabric Lakehouse | Bronze, Silver and Gold layers |
+| Data Pipelines | Data ingestion |
+| PySpark | Data transformation |
+| Delta Lake | Table storage |
+| SQL | Data validation and querying |
+| Power BI Service | Semantic modelling and reporting |
+| DAX | Analytical measures |
+| GitHub | Version control and project documentation |
+
+## Repository Structure
+
+```text
+fintech-transaction-data-engineering/
+│
 ├── README.md
-├── 01_architecture_mockup.png
-├── 02_powerbi_dashboard_mockup.png
-├── accounts.csv
+│
+├── transactions.csv
 ├── customers.csv
+├── accounts.csv
 ├── merchants.csv
 ├── payment_events.csv
-├── transactions.csv
+│
+├── docs/
+│   ├── data_quality_results.md
+│   └── 03_powerbi_fintech_dashboard.png
+│
 ├── notebooks/
 │   └── 04_gold_model.py
+│
 ├── sql/
 │   └── 01_silver_validation.sql
-├── docs/
-│   └── data_quality_results.md
+│
 └── powerbi/
     ├── semantic_model.md
     └── measures.dax
 ```
 
-The Python file is a source-code version of the Gold modelling steps executed in the Fabric notebook. The live Fabric notebook and Lakehouse remain the execution environment.
+The Python source file documents the Gold modelling logic executed in Microsoft Fabric. The Fabric notebook and Lakehouse provide the execution environment.
 
-## Reproducing the Gold tables
+## How to Explore the Project
 
-Run the code in `notebooks/04_gold_model.py` in a Fabric notebook attached to the Lakehouse that contains the four Silver tables. It creates the four Gold Delta tables using PySpark and includes row-count and relationship checks.
+You can use this repository to study and build your own data engineering project.
 
-## Power BI semantic model and report
+Suggested learning sequence:
 
-A Direct Lake semantic model has been created in Power BI Service using the Gold fact and dimension tables. Three active one-to-many, single-direction relationships connect `dim_customers`, `dim_accounts`, and `dim_merchants` to `fact_transactions`.
+1. Explore the synthetic CSV source files.
+2. Understand the Bronze, Silver and Gold architecture.
+3. Review the PySpark transformation and validation logic.
+4. Examine the rejected transaction records and rejection reasons.
+5. Review the SQL validation queries.
+6. Study the Gold fact and dimension tables.
+7. Explore the Power BI semantic model and DAX measures.
+8. Build your own Power BI report using the Gold tables.
 
-Starter DAX measures are documented in `powerbi/measures.dax`. The first report page is in progress and focuses on transaction KPIs, monthly transaction trends, transaction status, and transaction value by merchant. Report formatting and validation are still underway. The report has not been published.
+You can adapt the project to practise data ingestion, data quality checks, dimensional modelling and business intelligence.
 
-The rejected-record table remains separate from the Gold transaction fact table. Add `rejected_transactions` to the semantic model if you want to analyse rejection counts and rejection reasons in Power BI.
+## Future Development
 
-The existing dashboard image in this repository is a mockup, not a screenshot of the live Power BI report.
+Further development areas include:
 
-## Scope and next steps
-
-The implemented scope covers transaction ingestion and validation, rejected-record handling, Silver checks, and the first Gold fact-and-dimension model.
-
-Possible next steps:
-
-- Add a dedicated date dimension and document its relationship.
-- Create and publish the Power BI semantic model and report.
-- Add a report page for transaction trends, channels, customer segments, and merchant categories.
-- Add payment-event modelling and analysis.
-- Add pipeline orchestration, monitoring, and incremental processing.
-- Add automated tests and deployment practices.
+- Dedicated date dimension.
+- Payment event modelling.
+- Transaction channel analysis.
+- Customer segmentation analysis.
+- Pipeline orchestration and monitoring.
+- Incremental data processing.
+- Automated data quality testing.
+- Deployment and CI/CD practices.
 
 ## Disclaimer
 
-This project uses synthetic financial data for learning and portfolio demonstration. It does not represent a real bank, payment provider, or production financial system.
+This project uses synthetic financial data for educational and portfolio demonstration purposes.
+
+It does not represent a real financial institution, payment provider or production financial system.
