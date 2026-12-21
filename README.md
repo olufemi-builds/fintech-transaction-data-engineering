@@ -17,7 +17,8 @@ The project uses a Microsoft Fabric Lakehouse with Bronze, Silver, and Gold laye
 | Referential integrity | Completed | No unmatched customer, account, or merchant references |
 | Gold dimensional model | Completed | One fact table and three dimension tables created as Delta tables |
 | Gold validation | Completed | Table counts, transaction uniqueness, and dimension references checked |
-| Power BI report | Preparation | Gold model and proposed measures documented; report publication is not yet claimed |
+| Power BI semantic model | Created | Direct Lake semantic model created in Power BI Service with three active dimension-to-fact relationships |
+| Power BI report | In progress | First report page created with KPI cards and transaction analysis visuals; formatting and validation remain |
 
 ## Business scenario
 
@@ -55,7 +56,7 @@ fact_transactions     dim_customers        dim_accounts        dim_merchants
 9,920 rows             500 rows             700 rows            150 rows
         |
         v
-Power BI semantic model and reporting (next consumption step)
+Power BI semantic model and report (initial report page created)
 ```
 
 ## Implemented data quality results
@@ -157,9 +158,9 @@ The Gold layer contains four Delta tables.
 | `dim_accounts` | account_id, customer_id, account_type, currency, account_status, opened_date |
 | `dim_merchants` | merchant_id, merchant_name, merchant_category, state, status |
 
-### Proposed Power BI relationships
+### Power BI relationships
 
-Create one-to-many, single-direction relationships from each dimension to the fact table:
+The Direct Lake semantic model in Power BI Service has these active one-to-many, single-direction relationships from each dimension to the fact table:
 
 | One side | Many side |
 |---|---|
@@ -176,7 +177,7 @@ The dimension keys were checked for uniqueness, and all fact-table references we
 - Fabric Notebooks
 - PySpark
 - Fabric SQL Analytics endpoint and T-SQL
-- Power BI (planned reporting layer)
+- Power BI Service with a Direct Lake semantic model and report in progress
 - Git and GitHub
 
 ## Repository structure
@@ -208,13 +209,15 @@ The Python file is a source-code version of the Gold modelling steps executed in
 
 Run the code in `notebooks/04_gold_model.py` in a Fabric notebook attached to the Lakehouse that contains the four Silver tables. It creates the four Gold Delta tables using PySpark and includes row-count and relationship checks.
 
-## Power BI preparation
+## Power BI semantic model and report
 
-The Gold model is prepared for a Power BI semantic model. The proposed relationships and starter DAX measures are in the `powerbi/` directory.
+A Direct Lake semantic model has been created in Power BI Service using the Gold fact and dimension tables. Three active one-to-many, single-direction relationships connect `dim_customers`, `dim_accounts`, and `dim_merchants` to `fact_transactions`.
 
-The rejected-record table is separate from the Gold transaction fact table. Include `rejected_transactions` in the semantic model if you want a report page that displays rejected-record counts and rejection reasons.
+Starter DAX measures are documented in `powerbi/measures.dax`. The first report page is in progress and focuses on transaction KPIs, monthly transaction trends, transaction status, and transaction value by merchant. Report formatting and validation are still underway. The report has not been published.
 
-The report itself has not yet been published. The existing dashboard image in this repository is a mockup, not a screenshot of a completed live Power BI report.
+The rejected-record table remains separate from the Gold transaction fact table. Add `rejected_transactions` to the semantic model if you want to analyse rejection counts and rejection reasons in Power BI.
+
+The existing dashboard image in this repository is a mockup, not a screenshot of the live Power BI report.
 
 ## Scope and next steps
 
