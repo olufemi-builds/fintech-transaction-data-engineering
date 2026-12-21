@@ -2,7 +2,7 @@
 
 ## Model status
 
-The Gold Delta tables have been created and validated in the Microsoft Fabric Lakehouse. This document describes the Power BI model to create from those tables. It does not claim that a semantic model or report has already been published.
+The Gold Delta tables have been created and validated in the Microsoft Fabric Lakehouse. A Direct Lake semantic model has since been created in Power BI Service using the Gold fact and dimension tables. The first report page is in progress. Formatting and validation remain, and the report has not been published.
 
 ## Tables
 
@@ -17,7 +17,7 @@ For a data quality page, also add `rejected_transactions` from the Lakehouse. It
 
 ## Relationships
 
-Create the following active relationships:
+The following active relationships have been created in the semantic model:
 
 | Dimension key | Fact key | Cardinality | Cross-filter |
 |---|---|---|---|
@@ -29,23 +29,20 @@ The dimension keys were checked for uniqueness. The fact-to-dimension reference 
 
 Add a dedicated date dimension before building date intelligence. Relate its date column to `fact_transactions[transaction_date]`, mark it as the model's date table, and use it for time-based visuals.
 
-## Suggested report pages
+## Report status
 
-### 1. Transaction overview
+The first report page is being built in Power BI Service. Its current focus is:
 
-KPI cards:
-- Transaction count
-- Total transaction amount
-- Average transaction amount
-- Rejected transaction count (requires rejected_transactions in the model)
+- KPI cards for transaction count, transaction value, average transaction value, successful transactions, failed transactions, unique customers, and unique merchants. The exact card selection and final layout may be refined during validation.
+- Monthly transaction trend.
+- Transaction status distribution, including Completed, Pending, and Failed.
+- Transaction value by merchant.
 
-Charts:
-- Transaction amount by transaction type
-- Transaction count by channel
-- Transaction count and amount over time (after adding a date dimension)
-- Transaction status distribution
+The report is intentionally kept focused rather than filling the page with charts. Formatting, number presentation, and reconciliation against the Gold tables remain to be completed. The report has not been published.
 
-### 2. Customer and merchant analysis
+## Possible future report analysis
+
+### Customer and merchant analysis
 
 Charts:
 - Transaction amount by customer segment
@@ -53,7 +50,7 @@ Charts:
 - Transaction amount by merchant category
 - Top merchants by transaction amount
 
-### 3. Data quality
+### Data quality
 
 KPI cards:
 - Source transaction count: 10,000
