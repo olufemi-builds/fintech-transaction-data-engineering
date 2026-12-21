@@ -1,4 +1,3 @@
-
 # FinTech Transaction Data Engineering Platform
 
 An end-to-end data engineering portfolio project built with Microsoft Fabric, PySpark, SQL and Power BI.
@@ -213,7 +212,7 @@ The report includes:
 - Transaction status breakdown
 - Transaction value by merchant
 
-![FinTech Power BI Dashboard](docs/03_powerbi_fintech_dashboard.png)
+![FinTech Power BI Dashboard](02_powerbi_fintech_dashboard.png)
 
 The dashboard screenshot shows the Power BI report built from the project's Gold layer.
 
@@ -245,6 +244,9 @@ fintech-transaction-data-engineering/
 │
 ├── README.md
 │
+├── 01_architecture_mockup.png
+├── 02_powerbi_fintech_dashboard.png
+│
 ├── transactions.csv
 ├── customers.csv
 ├── accounts.csv
@@ -252,8 +254,7 @@ fintech-transaction-data-engineering/
 ├── payment_events.csv
 │
 ├── docs/
-│   ├── data_quality_results.md
-│   └── 03_powerbi_fintech_dashboard.png
+│   └── data_quality_results.md
 │
 ├── notebooks/
 │   └── 04_gold_model.py
